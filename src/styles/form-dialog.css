@@ -1,0 +1,101 @@
+/* Les boîtes de formulaire héritent du thème actif de l'application. */
+.form-dialog {
+  --radius: 0.5rem;
+  /* Alias attendus par PrimeReact, alimentés par les variables du thème. */
+  --primary-color: var(--primary);
+  --primary-color-text: var(--primary-foreground);
+  --highlight-bg: var(--accent);
+  --highlight-text-color: var(--accent-foreground);
+  --focus-ring: 0 0 0 0.2rem color-mix(in srgb, var(--ring) 16%, transparent);
+  --react-international-phone-height: 2.75rem;
+  --react-international-phone-border-color: var(--input);
+  --react-international-phone-border-radius: 0.375rem;
+  --react-international-phone-background-color: var(--background);
+  --react-international-phone-text-color: var(--foreground);
+  --react-international-phone-font-size: 0.875rem;
+  color: var(--foreground);
+}
+
+/* Sélecteur PrimeReact : même hauteur et même rayon que les inputs. */
+.form-dialog .p-dropdown {
+  height: 2.75rem;
+  border-radius: 0.375rem;
+  border-color: var(--input);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.form-dialog .p-dropdown .p-dropdown-label,
+.form-dialog .p-dropdown .p-dropdown-trigger {
+  display: flex;
+  align-items: center;
+}
+
+.form-dialog .p-dropdown:not(.p-disabled):hover {
+  border-color: var(--ring);
+}
+
+.form-dialog .p-dropdown:not(.p-disabled).p-focus {
+  border-color: var(--ring);
+  box-shadow: var(--focus-ring);
+}
+
+.form-dialog .p-dropdown-panel .p-dropdown-item.p-highlight {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Calendrier PrimeReact : aligné sur les contrôles du thème courant. */
+.form-dialog .p-calendar .p-inputtext {
+  height: 2.75rem;
+  border-radius: 0.375rem;
+  border-color: var(--input);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.form-dialog .p-calendar .p-button {
+  height: 2.75rem;
+  border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.form-dialog .p-calendar:not(.p-disabled):hover .p-inputtext {
+  border-color: var(--ring);
+}
+
+.form-dialog .p-calendar:not(.p-disabled) .p-inputtext:focus {
+  border-color: var(--ring);
+  box-shadow: var(--focus-ring);
+}
+
+/* Téléphone international : fond et texte liés au thème actif. */
+.form-dialog .phone-number-field .react-international-phone-input:focus {
+  border-color: var(--ring);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+.form-dialog .phone-number-field .react-international-phone-country-selector-button {
+  border-radius: 0.375rem 0 0 0.375rem;
+}
+
+/* Zone de texte : ne pas forcer un fond clair en thème sombre. */
+.form-dialog textarea[data-slot='textarea'] {
+  border-radius: 0.375rem;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.form-dialog input[type='checkbox'] {
+  accent-color: var(--primary);
+}
+
+.form-dialog button[aria-label='Fermer'] {
+  color: var(--muted-foreground);
+  border-radius: 0.375rem;
+}
+
+.form-dialog button[aria-label='Fermer']:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}

@@ -1,0 +1,1115 @@
+je te donne toute la logique metier du front office alors je veux qu on aille section par section fonctionalites par fonctionalites,mais tu vois y a dj toutes les interfaces et simulation avec d donnee mock data j v seulement qu on integrer les API(endpoints pour dynamiser la page)La spécification définit d’ailleurs explicitement l’Espace Client Web comme un frontend séparé du Back-office, tandis que l’application mobile Grand Public constitue un autre canal.
+
+1. Les deux types de clients du Front Office
+
+Le document de tâche distingue clairement :
+
+🏢 Client ENTREPRISE
+
+Il possède une flotte et peut avoir plusieurs utilisateurs de son compte.
+
+Il gère notamment :
+
+ses véhicules ;
+ses conducteurs ;
+les affectations conducteur ↔ véhicule ;
+les profils de consommation attribués aux véhicules ;
+ses cartes carburant ;
+ses tickets électroniques ;
+les soldes ;
+les recharges ;
+les transferts entre cartes ;
+les commandes ;
+les consommations ;
+les transactions ;
+les réclamations ;
+les notifications ;
+la fidélité ;
+ses utilisateurs internes.
+👤 Client PARTICULIER / VIP
+
+Il n'a pas de flotte à gérer.
+
+Il possède directement son support carburant : carte et/ou ticket.
+
+Il peut donc avoir :
+
+tableau de bord ;
+transactions ;
+cartes & tickets ;
+fidélité ;
+réclamations ;
+notifications ;
+paramètres ;
+éventuellement paiement/recharge selon le parcours retenu.
+
+Il ne doit pas avoir :
+
+Conducteurs ;
+Véhicules ;
+Affectations ;
+gestion de flotte ;
+gestion de plusieurs utilisateurs.
+
+C’est explicitement indiqué dans le document : l’entreprise possède les menus de flotte et utilisateurs, alors que le particulier en est exclu.
+
+2. Structure générale du Front Office
+
+Je le comprends donc comme ceci :
+
+ESPACE CLIENT
+│
+┌──────────┴──────────┐
+│ │
+CLIENT ENTREPRISE CLIENT PARTICULIER
+│ │
+Gestion de flotte Gestion personnelle
+│ │
+┌────────┼─────────┐ │
+│ │ │ │
+Véhicules Conducteurs Affectations │
+│ │ │ │
+└────────┼─────────┘ │
+│ │
+Profils conso │
+│ │
+└──────────┬──────────┘
+│
+Cartes / Tickets
+│
+┌──────────┼──────────┐
+│ │ │
+Solde Recharge Transactions
+│ │ │
+└──────────┼──────────┘
+│
+Fidélité / Réclamations
+│
+Notifications
+│
+Profil
+3. AUTHENTIFICATION CLIENT
+Inscription
+
+Un seul endpoint sert à créer les deux types :
+
+POST /api/clients/auth/inscription/
+
+Le Front envoie notamment :
+
+{
+"type_compte": "ENTREPRISE",
+"prenom": "Alice",
+"nom": "Ndayizeye",
+"telephone": "+25779123456",
+"email": "alice@example.com",
+"password": "MotDePasseSolide!",
+"raison_sociale": "Transports Ngozi SARL"
+}
+
+ou :
+
+{
+"type_compte": "PARTICULIER",
+"prenom": "Alice",
+"nom": "Ndayizeye",
+"telephone": "+25779123456",
+"email": "alice@example.com",
+"password": "MotDePasseSolide!"
+}
+
+Le rôle créé est différent :
+
+ENTREPRISE → GESTIONNAIRE_FLOTTE
+PARTICULIER → PARTICULIER
+
+Très important pour ton Front
+
+Après connexion, le Front doit connaître le type du compte :
+
+user.typeCompte === "ENTREPRISE"
+
+ou
+
+user.typeCompte === "PARTICULIER"
+
+et construire le menu en conséquence.
+
+Mais le Front ne doit pas être la sécurité : les endpoints eux-mêmes doivent vérifier le type de compte côté Backend. Le document le précise explicitement.
+
+4. TABLEAU DE BORD
+
+Les deux types ont un :
+
+Tableau de bord
+
+Mais les informations affichées peuvent être différentes.
+
+Entreprise
+
+Le dashboard doit permettre de comprendre rapidement :
+
+nombre de véhicules ;
+nombre de conducteurs ;
+nombre de cartes ;
+soldes ;
+consommations ;
+dépenses ;
+recharges ;
+dernières transactions ;
+alertes ;
+éventuellement consommation par véhicule/conducteur ;
+activité récente.
+
+Le document des avantages confirme que l'espace client doit donner une visibilité sur les soldes, recharges, consommations et écarts.
+
+Particulier/VIP
+
+Dashboard beaucoup plus personnel :
+
+solde disponible ;
+carte active ;
+dernières consommations ;
+dernières recharges ;
+points fidélité ;
+notifications ;
+éventuels tickets disponibles.
+5. CARTES & TICKETS
+
+C'est un des gros modules communs.
+
+Le module Supports prévoit :
+
+émission de carte ;
+numéro unique ;
+QR Code ;
+PIN ;
+association du support ;
+consultation du solde ;
+blocage ;
+déblocage ;
+historique ;
+recharge ;
+transfert ;
+tickets électroniques.
+
+Les endpoints génériques prévus sont :
+
+POST /supports
+POST /supports/{id}/bloquer
+POST /supports/{id}/debloquer
+POST /supports/{id}/recharge
+POST /supports/{id}/transfert
+
+GET /supports/{id}/solde
+GET /supports/{id}/historique
+
+POST /tickets
+POST /tickets/{id}/annuler
+POST /tickets/{code}/valider
+
+6. Différence fondamentale Carte ENTREPRISE vs Carte PARTICULIER
+Entreprise
+
+La logique est :
+
+Entreprise
+↓
+Véhicule
+↓
+Profil consommation
+↓
+Carte
+↓
+Conducteur
+↓
+Transaction
+
+Le document précise notamment qu'une carte entreprise est associée au véhicule et à un profil de consommation défini par STAR OIL.
+
+Particulier/VIP
+
+La logique devient :
+
+Particulier
+↓
+Carte / Ticket
+↓
+Personne
+↓
+Transaction
+
+Il n'y a donc pas :
+
+Particulier
+↓
+Véhicule
+↓
+Conducteur
+
+Le document indique bien que le particulier utilise une carte ou un ticket directement associé à la personne, sans notion de flotte.
+
+7. GESTION DES VÉHICULES — ENTREPRISE UNIQUEMENT
+Ajouter
+POST /api/referentiel/clients/moi/vehicules/
+
+Exemple :
+
+{
+"immatriculation": "AB 452 B",
+"type_carburant_id": 1
+}
+Modifier / attribuer un profil
+PATCH /api/referentiel/clients/moi/vehicules/{id}/
+
+Exemple :
+
+{
+"profil_consommation_id": "uuid"
+}
+
+Le profil n'est pas créé par le client. Il est défini côté STAR OIL et le client ne fait que l'associer à son véhicule.
+
+Donc côté Front :
+Véhicules
+├── Liste
+├── Ajouter
+├── Détail
+├── Modifier
+├── Statut
+└── Profil de consommation
+8. CONDUCTEURS — ENTREPRISE UNIQUEMENT
+
+Endpoint :
+
+POST /api/referentiel/clients/moi/conducteurs/
+
+Données :
+
+{
+"nom": "Mbonimpa",
+"prenom": "Jean",
+"telephone": "+257...",
+"numero_permis": "PRM-88231"
+}
+
+Donc :
+
+Conducteurs
+├── Liste
+├── Ajouter
+├── Détail
+├── Modifier
+└── Statut
+9. AFFECTATION CONDUCTEUR ↔ VÉHICULE
+
+C'est très important pour la logique métier entreprise.
+
+Endpoint :
+
+POST /api/referentiel/clients/moi/affectations/
+
+Body :
+
+{
+"conducteur_id": "uuid",
+"vehicule_id": "uuid",
+"date_debut": "2026-09-25"
+}
+
+Le Backend vérifie que :
+
+conducteur.client_id
+==
+vehicule.client_id
+==
+client connecté
+
+Donc un client ne peut pas affecter le conducteur d'une autre entreprise à son véhicule.
+
+Front :
+Affectations
+├── Liste
+├── Affecter conducteur
+├── Choisir véhicule
+├── Date début
+├── Détail
+└── Modifier / terminer affectation
+10. PROFILS DE CONSOMMATION
+
+C'est là que se trouvent les règles métier de consommation.
+
+Un profil peut définir :
+
+plafond de volume ;
+plafond de montant ;
+jours autorisés ;
+horaires autorisés ;
+stations autorisées ;
+produits carburant autorisés.
+
+Mais attention :
+
+Le client ne crée pas le profil.
+
+Il sélectionne un profil existant :
+
+Profil A
+Profil B
+Profil C
+...
+
+et l'affecte au véhicule.
+
+11. DEMANDE DE CARTE
+
+Le client ne crée jamais directement une carte.
+
+Il fait une commande :
+
+POST /api/clients/moi/commandes/
+
+Exemple :
+
+{
+"type_commande_id": 1,
+"vehicule_id": "uuid",
+"mode_reglement_id": 2
+}
+
+Puis :
+
+Client
+↓
+Commande
+↓
+Back-office STAR OIL
+↓
+Validation
+↓
+Émission carte
+↓
+QR Code
+↓
+Carte visible dans "Mes supports"
+
+12. MES SUPPORTS
+
+Endpoint :
+
+GET /api/clients/moi/supports/
+
+Exemple de réponse :
+
+{
+"results": [
+{
+"id": "uuid",
+"numero": "SO-CARD-4521",
+"vehicule": {
+"immatriculation": "AB 452 B"
+},
+"qr_code_image": "...",
+"solde": 450000,
+"statut_support": "ACTIF"
+}
+]
+}
+
+Donc la page Cartes & Tickets devrait permettre :
+
+Mes cartes
+├── Numéro
+├── Véhicule / Porteur
+├── QR Code
+├── Solde
+├── Statut
+├── Détail
+├── Historique
+├── Bloquer
+├── Débloquer
+├── Recharger
+└── Transférer
+13. RECHARGE
+
+Le client peut approvisionner un support.
+
+La logique globale est :
+
+Client
+↓
+Demande recharge
+↓
+Choix support
+↓
+Montant
+↓
+Mode de règlement
+↓
+Paiement
+↓
+Confirmation
+↓
+Crédit disponible
+
+Les documents indiquent que le crédit n'est mis à disposition qu'après confirmation effective du règlement.
+
+Paiement :
+
+POST /paiements
+POST /paiements/{id}/confirmer
+GET /paiements/{id}/statut
+POST /paiements/{id}/rembourser
+
+Et la recharge peut être effectuée notamment via paiement mobile selon le partenaire retenu.
+
+14. TRANSFERT ENTRE CARTES
+
+Uniquement dans le cadre prévu pour les supports d'un même compte.
+
+POST /supports/{id}/transfert
+
+Logique :
+
+Carte A
+300 000 F
+↓
+Transfert 100 000 F
+↓
+Carte A = 200 000 F
+Carte B = +100 000 F
+
+Le document des avantages confirme que le gestionnaire peut transférer le solde entre cartes du même compte.
+
+15. TICKET ÉLECTRONIQUE
+
+Très intéressant surtout pour les besoins ponctuels.
+
+Le client :
+
+Sélectionne carte/support
+↓
+Choisit montant ou volume
+↓
+Génère ticket
+↓
+Code sécurisé + QR
+↓
+Envoie au bénéficiaire
+
+Cas documentés :
+
+dépannage d'un collaborateur ;
+livraison ponctuelle ;
+sous-traitant ;
+chauffeur temporaire.
+
+Endpoints :
+
+POST /tickets
+POST /tickets/{id}/annuler
+POST /tickets/{code}/valider
+16. TRANSACTIONS / CONSOMMATIONS
+
+C'est probablement l'écran le plus important après les cartes.
+
+Le client doit pouvoir consulter ses consommations.
+
+Une transaction contient notamment :
+
+Date
+Station
+Pompe
+Véhicule
+Conducteur
+Carte/support
+Volume
+Prix unitaire
+Montant
+Mode de paiement
+Statut
+
+La spécification globale décrit la transaction comme l'entité pivot alimentant paiement, fidélité, contrôle et reporting.
+
+Le reporting prévoit :
+
+GET /rapports/transactions
+GET /rapports/consommation
+
+avec notamment des relevés par date, station, montant, volume et support.
+
+17. ENTREPRISE : ANALYSE DE CONSOMMATION
+
+C'est ici que l'Espace Entreprise devient beaucoup plus riche.
+
+Le client doit pouvoir analyser :
+
+Consommation globale
+│
+├── par véhicule
+├── par conducteur
+├── par carte
+├── par station
+├── par période
+└── par produit
+
+Et surtout :
+
+Consommation normale
+VS
+Écarts / anomalies
+
+Le document des avantages mentionne explicitement la possibilité d'identifier les écarts de consommation.
+
+18. REPORTING / EXPORT
+
+Le module Reporting prévoit :
+
+GET /rapports/transactions
+GET /rapports/consommation
+GET /rapports/fidelite
+GET /rapports/anomalies
+GET /tableaux-de-bord/{profil}
+POST /exports
+
+Formats prévus :
+
+CSV
+Excel
+PDF
+
+Pour Entreprise
+
+On peut donc avoir :
+
+Rapports
+├── Consommation
+├── Transactions
+├── Véhicules
+├── Conducteurs
+├── Cartes
+├── Fidélité
+├── Anomalies
+└── Exports
+
+Le document des avantages mentionne également les relevés détaillés avec date, station, montant, volume et numéro de carte.
+
+19. FIDÉLITÉ — SURTOUT PARTICULIER / VIP
+
+Le module fidélité est explicitement conçu pour les clients particuliers.
+
+Fonctionnalités :
+
+adhésion à un programme ;
+cumul automatique des points ;
+consultation du solde de points ;
+historique des mouvements ;
+catalogue de récompenses ;
+échange de points ;
+campagnes promotionnelles ;
+notifications.
+
+Endpoints :
+
+POST /programmes
+GET /programmes
+
+POST /clients/{id}/souscription
+
+GET /comptes-points/{id}
+GET /comptes-points/{id}/mouvements
+
+POST /recompenses/{id}/echanger
+
+POST /campagnes
+
+La logique est :
+
+Transaction confirmée
+↓
+Calcul des points
+↓
+Compte points
+↓
+Client consulte
+↓
+Récompense
+↓
+Échange de points
+
+Le cumul est déclenché automatiquement par l'événement de transaction confirmée.
+
+Point important : le document dit que le module fidélité est optionnel et que son inclusion définitive doit encore être confirmée.
+
+20. RÉCLAMATIONS
+
+Entreprise et particulier peuvent déposer une réclamation.
+
+Logique :
+
+Client
+↓
+Nouvelle réclamation
+↓
+Référence unique
+↓
+Ouverte
+↓
+En cours
+↓
+Résolue / rejetée
+
+Endpoints généraux :
+
+POST /reclamations
+GET /reclamations/{reference}
+
+POST /reclamations/{id}/traiter
+POST /reclamations/{id}/cloturer
+
+Une réclamation peut être rattachée à une transaction.
+
+Exemple Front :
+
+Réclamations
+├── Mes réclamations
+├── Nouvelle réclamation
+├── Référence
+├── Transaction concernée
+├── Motif
+├── Pièce justificative
+├── Statut
+└── Historique
+21. NOTIFICATIONS
+
+Les clients reçoivent des notifications pour les événements importants :
+
+recharge ;
+commande ;
+changement de statut ;
+blocage carte ;
+tentative échouée ;
+OTP ;
+réclamation ;
+alertes ;
+fidélité.
+
+Le module M10 prévoit précisément les notifications SMS/email pour opérations sensibles, blocages, recharges et alertes.
+
+Donc :
+
+Notifications
+├── Toutes
+├── Non lues
+├── Sécurité
+├── Transactions
+├── Recharges
+├── Commandes
+├── Réclamations
+└── Fidélité
+22. PROFIL / PARAMÈTRES
+
+Les deux comptes ont :
+
+Paramètres
+
+On retrouve au minimum les informations d'identité utilisées à l'inscription :
+
+Nom
+Prénom
+Email
+Téléphone
+Mot de passe
+
+Pour l'entreprise, il faut également considérer les informations de l'entreprise :
+
+Raison sociale
+Contacts
+
+Le référentiel entreprise comprend notamment raison sociale, secteur, contacts et statut.
+
+23. UTILISATEURS — ENTREPRISE UNIQUEMENT
+
+C'est une différence importante.
+
+Une entreprise peut avoir :
+
+Client
+├── Gestionnaire flotte
+├── Direction financière
+└── autres utilisateurs_client
+
+Le particulier, lui, a un seul utilisateur associé à son compte.
+
+Donc côté entreprise :
+
+Utilisateurs
+├── Liste
+├── Ajouter
+├── Modifier
+├── Activer / désactiver
+└── Permissions / rôle
+
+Mais le document ne donne pas dans la partie Espace Client une liste détaillée d'endpoints CRUD pour ces utilisateurs : il indique surtout que le multi-utilisateur est prévu et que le RBAC doit cloisonner ces fonctionnalités.
+
+24. LE CAS VIP
+
+C'est là qu'il faut être très précis.
+
+Dans la spécification générale, les cas VIP sont mentionnés comme des cas particuliers avec des dotations utilisables de manière souveraine, hors contrôle strict du véhicule.
+
+Donc le comportement métier indiqué est différent :
+
+Client entreprise normal
+Carte
+↓
+Véhicule obligatoire
+↓
+Profil consommation
+↓
+Contrôles
+VIP / dotation
+Support / dotation
+↓
+Porteur
+↓
+Autorisation spécifique
+↓
+Transaction
+
+Le contrôle véhicule strict peut donc être dérogatoire dans ce cas.
+
+⚠️ Mais les documents ne définissent pas suffisamment le VIP comme un type de compte Front distinct. Le document détaillé utilise explicitement ENTREPRISE et PARTICULIER pour type_compte; le VIP apparaît plutôt comme un cas métier particulier dans le référentiel/autorisation. Donc je ne créerais pas automatiquement :
+
+typeCompte = VIP
+
+sans validation de STAR OIL.
+
+25. LE FLUX MÉTIER COMPLET ENTREPRISE
+
+Voilà la logique que je te conseille de garder en tête pendant que tu développes ton Front :
+
+ENTREPRISE
+│
+▼
+Compte client
+│
+┌─────────┼─────────┐
+▼ ▼ ▼
+Véhicules Conducteurs Utilisateurs
+│ │
+└────┬────┘
+▼
+Affectations
+│
+▼
+Profil consommation
+│
+▼
+Commande carte
+│
+▼
+Validation STAR OIL
+│
+▼
+Émission
+│
+▼
+Carte
+│
+┌───────┼────────┐
+▼ ▼ ▼
+Solde Recharge Ticket
+│ │ │
+└───────┼────────┘
+▼
+Transaction
+│
+┌───────┼──────────┐
+▼ ▼ ▼
+Reporting Contrôle Réclamation
+
+Le flux de commande/recharge décrit par la spécification suit justement :
+
+Client → commande → validation Back-office → confirmation paiement → crédit/support → notification.
+
+26. LE FLUX MÉTIER PARTICULIER
+
+Beaucoup plus simple :
+
+PARTICULIER
+│
+▼
+Compte perso
+│
+▼
+Carte / Ticket
+│
+┌────────┼────────┐
+▼ ▼ ▼
+Solde Recharge Utilisation
+│
+▼
+Transaction
+│
+┌────────────┼───────────┐
+▼ ▼ ▼
+Historique Fidélité Réclamation
+│
+▼
+Récompenses
+27. LA LOGIQUE D'UNE TRANSACTION EN STATION
+
+Même si ce n'est pas une fonctionnalité que le client déclenche directement depuis le Front, il faut la comprendre car tout le Front dépend de cette transaction.
+
+Pour une entreprise :
+
+1. Carte/support présenté
+↓
+2. Véhicule identifié
+↓
+3. Vérification véhicule autorisé
+↓
+4. PIN
+↓
+5. OTP si nécessaire
+↓
+6. Pompe
+↓
+7. Carburant servi
+↓
+8. Transaction confirmée
+↓
+9. Débit
+↓
+10. Points éventuels
+↓
+11. Reporting
+↓
+12. Notification
+
+Le document détaillé décrit précisément ce parcours avec support, véhicule, PIN, OTP conditionnel, création puis confirmation de transaction.
+
+28. TOUS LES ENDPOINTS QUE TON FRONT OFFICE DOIT CONNAÎTRE
+
+Je les regrouperais ainsi.
+
+🔐 Auth
+POST /api/clients/auth/inscription/
+
+Le document fourni ne redonne pas ici un endpoint explicite de login client, donc ne pas inventer son URL : il faut vérifier le contrat backend/OpenAPI pour celui-ci.
+
+🚗 Entreprise — flotte
+GET /api/referentiel/clients/moi/vehicules/
+POST /api/referentiel/clients/moi/vehicules/
+PATCH /api/referentiel/clients/moi/vehicules/{id}/
+
+GET /api/referentiel/clients/moi/conducteurs/
+POST /api/referentiel/clients/moi/conducteurs/
+PATCH /api/referentiel/clients/moi/conducteurs/{id}/
+
+GET /api/referentiel/clients/moi/affectations/
+POST /api/referentiel/clients/moi/affectations/
+PATCH /api/referentiel/clients/moi/affectations/{id}/
+
+L'endpoint d'affectation est explicitement identifié comme celui qui devait être créé.
+
+⛽ Supports
+GET /api/clients/moi/supports/
+
+POST /supports/{id}/recharge
+POST /supports/{id}/transfert
+
+GET /supports/{id}/solde
+GET /supports/{id}/historique
+
+POST /supports/{id}/bloquer
+POST /supports/{id}/debloquer
+🎫 Tickets
+POST /tickets
+POST /tickets/{id}/annuler
+🛒 Commandes
+POST /api/clients/moi/commandes/
+GET /commandes/{id}
+GET /clients/{id}/commandes
+
+Et côté Back-office :
+
+POST /commandes/{id}/valider
+POST /commandes/{id}/rejeter
+POST /commandes/{id}/confirmer-reglement
+
+Le Front Office client ne doit donc pas lui-même faire valider ou confirmer-reglement. Ce sont des opérations Back-office/finance.
+
+💳 Paiements
+POST /paiements
+POST /paiements/{id}/confirmer
+POST /paiements/{id}/rembourser
+GET /paiements/{id}/statut
+🧾 Transactions / reporting
+GET /rapports/transactions
+GET /rapports/consommation
+GET /tableaux-de-bord/{profil}
+POST /exports
+⭐ Fidélité
+GET /programmes
+POST /clients/{id}/souscription
+
+GET /comptes-points/{id}
+GET /comptes-points/{id}/mouvements
+
+POST /recompenses/{id}/echanger
+📩 Réclamations
+POST /reclamations
+GET /reclamations/{reference}
+
+Les opérations :
+
+POST /reclamations/{id}/traiter
+POST /reclamations/{id}/cloturer
+
+sont plutôt des opérations de traitement côté STAR OIL.
+
+29. Ce que je mettrais concrètement dans ton menu Front Office
+🏢 ENTREPRISE
+Tableau de bord
+
+Transactions
+├── Toutes les transactions
+├── Consommations
+└── Rapports / exports
+
+Cartes & Tickets
+├── Mes cartes
+├── Tickets électroniques
+├── Recharges
+├── Transferts
+└── Commandes
+
+Flotte
+├── Véhicules
+├── Conducteurs
+├── Affectations
+└── Profils de consommation
+
+Fidélité
+├── Points
+├── Historique
+└── Récompenses
+
+Réclamations
+
+Notifications
+
+Utilisateurs
+
+Paramètres
+
+C'est cohérent avec la liste de menus explicitement donnée dans le document détaillé.
+
+30. 👤 PARTICULIER / VIP
+Tableau de bord
+
+Transactions
+├── Mes transactions
+└── Consommations
+
+Cartes & Tickets
+├── Ma carte
+├── Mes tickets
+├── Solde
+├── Recharger
+└── Historique
+
+Fidélité
+├── Mes points
+├── Historique
+├── Récompenses
+└── Échanger
+
+Réclamations
+
+Notifications
+
+Paramètres
+
+Pas de :
+
+Véhicules
+Conducteurs
+Affectations
+Utilisateurs
+Gestion de flotte
+31. Et surtout : ce que cela signifie pour TON projet actuel
+
+Vu ce que tu m'avais montré de ton Front Star Oil, je pense que le point essentiel est celui-ci :
+
+ne construis pas le Front Office comme une copie miniature du Back-office.
+
+Le Back-office gère :
+
+STAR OIL
+↓
+Clients
+Stations
+Pompes
+Produits
+Utilisateurs
+Rôles
+Permissions
+Profils
+Validation
+Administration
+...
+
+Alors que le Front Office représente :
+
+CLIENT
+↓
+MON COMPTE
+↓
+MES SUPPORTS
+↓
+MES CONSOMMATIONS
+↓
+MES COMMANDES
+↓
+MES RECHARGES
+↓
+MA FLOTTE ← entreprise seulement
+↓
+MES CONDUCTEURS ← entreprise seulement
+↓
+MES POINTS ← fidélité
+↓
+MES RÉCLAMATIONS
+
+Et surtout, un client ne doit jamais envoyer client_id pour dire "voici mes données" : les endpoints /moi/... récupèrent le client depuis le token d'authentification. Le document le précise comme règle transversale.
+
+En résumé
+Fonctionnalité Entreprise Particulier/VIP
+Dashboard ✅ ✅
+Transactions ✅ ✅
+Cartes ✅ ✅
+Tickets ✅ ✅
+Solde ✅ ✅
+Recharge ✅ ✅
+Transfert cartes ✅ selon règles du support
+Commandes ✅ ✅ selon type de support
+Véhicules ✅ ❌
+Conducteurs ✅ ❌
+Affectations ✅ ❌
+Profil consommation ✅ association ❌
+Utilisateurs multiples ✅ ❌
+Reporting consommation ✅ très important consultation personnelle
+Fidélité prévu mais surtout particulier ✅
+Récompenses prévu selon programme ✅
+Réclamations ✅ ✅
+Notifications ✅ ✅
+Paramètres ✅ ✅
+Dotation VIP spéciale possible selon règles métier à clarifier
+
+Le document des avantages résume justement la proposition de valeur entreprise autour du contrôle des dépenses, suivi temps réel, reporting, recharge, tickets et transfert de solde.
+
+Donc pour ton Front Office, le vrai cœur métier est : Client → Support → Crédit → Consommation → Transaction → Reporting/Fidélité → Réclamation. L'Entreprise ajoute par-dessus Véhicule → Conducteur → Affectation → Profil de consommation, tandis que le Particulier/VIP passe directement par son support personnel.//////commencons par le plus urgent qui est le
+

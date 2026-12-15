@@ -1,0 +1,518 @@
+/* Aligne les composants PrimeReact sur la charte STAR OIL (violet / magenta).
+   Ce fichier doit être importé APRÈS les thèmes PrimeReact pour primer sur eux. */
+
+:root {
+  --primary-color: #5b1a92;
+  --primary-color-text: #ffffff;
+  --primary-50: #f7f2fb;
+  --primary-100: #ecd9f6;
+  --primary-200: #d6b5eb;
+  --primary-300: #bd8ede;
+  --primary-400: #a26acf;
+  --primary-500: #8347b5;
+  --primary-600: #5b1a92;
+  --primary-700: #4a1577;
+  --primary-800: #39105b;
+  --primary-900: #280b40;
+  --highlight-bg: #f3e9fa;
+  --highlight-text-color: #5b1a92;
+  --focus-ring: 0 0 0 0.2rem rgb(91 26 146 / 0.2);
+  --border-radius: 8px;
+  --commande-radius: 5px;
+}
+
+/* PrimeReact Calendar suit la couleur principale Star Oil (certains états
+   héritent encore du thème Lara bleu clair importé par l'application). */
+.p-datepicker .p-datepicker-header .p-datepicker-title button:hover,
+.p-datepicker table td > span:not(.p-disabled):focus,
+.p-datepicker table td > span.p-highlight,
+.p-datepicker .p-datepicker-buttonbar .p-button {
+  color: var(--primary-color-text);
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.p-datepicker table td > span:not(.p-disabled):hover,
+.p-datepicker .p-datepicker-header button:not(:disabled):hover,
+.p-datepicker .p-datepicker-buttonbar .p-button:not(:disabled):hover {
+  color: var(--primary-color);
+  background: var(--highlight-bg);
+  border-color: var(--primary-color);
+}
+
+.p-calendar .p-datepicker-trigger,
+.p-calendar .p-datepicker-trigger:hover,
+.p-calendar .p-datepicker-trigger:focus {
+  color: var(--primary-color-text);
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+/* Sélecteurs utilisés par les formulaires du module Flotte. */
+.p-dropdown:not(.p-disabled).p-focus,
+.p-dropdown:not(.p-disabled):hover,
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+  border-color: var(--primary-color);
+}
+
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight,
+.p-dropdown-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover {
+  color: var(--highlight-text-color);
+  background: var(--highlight-bg);
+}
+
+.p-dropdown:not(.p-disabled).p-focus,
+.p-calendar .p-inputtext:enabled:focus {
+  box-shadow: 0 0 0 0.2rem var(--focus-ring);
+}
+
+/* Zones de texte non redimensionnables manuellement — cohérent avec le champ
+   Textarea shadcn qui applique resize-none. */
+.p-inputtextarea {
+  resize: none;
+}
+
+/* Filtre de statut des commandes (SelectButton) : controlle segmenté,
+   s'appuie sur les tokens de l'app pour rester cohérent en clair comme en sombre. */
+.commande-status-filter.p-selectbutton {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  background-color: var(--muted);
+}
+
+.commande-status-filter.p-selectbutton > .p-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0.5rem 0.875rem;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.commande-status-filter.p-selectbutton > .p-button:not(.p-disabled):not(.p-highlight):hover {
+  background-color: color-mix(in srgb, var(--foreground) 7%, transparent);
+  border-color: transparent;
+  color: var(--foreground);
+}
+
+.commande-status-filter.p-selectbutton > .p-button.p-highlight,
+.commande-status-filter.p-selectbutton > .p-button.p-highlight:hover {
+  background-color: var(--primary);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.commande-status-filter.p-selectbutton > .p-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 0.2rem var(--ring);
+}
+
+.commande-status-filter .p-button-label {
+  font-weight: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+   Formulaire de commande (Stepper PrimeReact) — champs arrondis à 5px et
+   alignés sur les tokens de l'app (clair + sombre). */
+.commande-form {
+  --commande-radius: 5px;
+}
+
+.commande-form .p-stepper {
+  background: transparent;
+  border: 0;
+}
+
+/* Barre d'étapes */
+.commande-form .p-stepper-nav {
+  gap: 0.25rem;
+  padding: 0 0 0.875rem;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  justify-content: flex-start;
+}
+
+.commande-form .p-stepper-header {
+  padding: 0;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.commande-form .p-stepper-header .p-stepper-action {
+  width: 100%;
+  border-radius: var(--commande-radius);
+  background: transparent;
+  padding: 0.5rem 0.75rem;
+}
+
+.commande-form .p-stepper-header .p-stepper-action .p-stepper-number {
+  min-width: 2rem;
+  height: 2rem;
+  line-height: 2rem;
+  font-size: 0.875rem;
+  border-width: 2px;
+  border-color: var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+}
+
+.commande-form .p-stepper-header .p-stepper-action .p-stepper-title {
+  margin-left: 0.625rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.commande-form .p-stepper-header.p-highlight .p-stepper-action .p-stepper-number {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.commande-form .p-stepper-header.p-highlight .p-stepper-action .p-stepper-title {
+  color: var(--foreground);
+}
+
+.commande-form .p-stepper-header:has(~ .p-highlight) .p-stepper-separator {
+  background: var(--primary);
+}
+
+.commande-form .p-stepper-separator {
+  background: var(--border);
+  height: 1px;
+}
+
+/* Contenu des étapes */
+.commande-form .p-stepper-panels {
+  padding: 0;
+  background: transparent;
+}
+
+.commande-form .commande-step {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 0 0;
+}
+
+.commande-form .commande-step-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.commande-form .commande-step-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.commande-form .commande-step-hint {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.commande-form .commande-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .commande-form .commande-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.commande-form .commande-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.commande-form .commande-field--narrow {
+  max-width: 12rem;
+}
+
+/* Ligne « Montant + Devise » : montant large à gauche, devise largeur fixe à
+   droite, empilés sur mobile. */
+.commande-form .commande-field-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .commande-form .commande-field-row {
+    grid-template-columns: minmax(0, 1fr) 9rem;
+    align-items: start;
+  }
+}
+
+.commande-form .commande-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.commande-form .commande-error {
+  font-size: 0.75rem;
+  color: var(--destructive);
+}
+
+.commande-form .commande-message {
+  width: 100%;
+  border-radius: var(--commande-radius);
+}
+
+/* Champs : 5px de rayon + tokens app */
+.commande-form .p-inputtext,
+.commande-form .p-inputtextarea,
+.commande-form .p-dropdown {
+  width: 100%;
+  border: 1px solid var(--input);
+  border-radius: var(--commande-radius);
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.commande-form .p-inputtext,
+.commande-form .p-inputtextarea {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.commande-form .p-inputtext:enabled:hover,
+.commande-form .p-inputtextarea:enabled:hover,
+.commande-form .p-dropdown:not(.p-disabled):hover {
+  border-color: var(--ring);
+}
+
+.commande-form .p-inputtext:enabled:focus,
+.commande-form .p-inputtextarea:enabled:focus,
+.commande-form .p-dropdown:not(.p-disabled).p-focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ring) 22%, transparent);
+  outline: none;
+}
+
+.commande-form .p-inputtext.p-invalid,
+.commande-form .p-inputtextarea.p-invalid,
+.commande-form .p-dropdown.p-invalid {
+  border-color: var(--destructive);
+}
+
+/* InputNumber (quantité) */
+.commande-form .p-inputnumber {
+  width: 100%;
+}
+
+.commande-form .p-inputnumber .p-inputnumber-input {
+  width: 100%;
+  text-align: left;
+}
+
+.commande-form .p-inputnumber.p-invalid .p-inputtext {
+  border-color: var(--destructive);
+}
+
+.commande-form .p-inputnumber-button {
+  border-radius: var(--commande-radius);
+  border-color: var(--input);
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.commande-form .p-inputnumber-button:hover {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--ring);
+}
+
+/* Dropdown */
+.commande-form .p-dropdown .p-dropdown-label {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--foreground);
+}
+
+.commande-form .p-dropdown .p-dropdown-label.p-placeholder {
+  color: var(--muted-foreground);
+}
+
+.commande-form .p-dropdown .p-dropdown-trigger {
+  width: 2.5rem;
+  color: var(--muted-foreground);
+}
+
+.commande-form .p-dropdown-clear-icon {
+  right: 2.75rem;
+  color: var(--muted-foreground);
+}
+
+/* Panneau du Dropdown : rendu dans <body> (appendTo) => sélecteurs globaux. */
+.commande-form-panel.p-dropdown-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--commande-radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.commande-form-panel .p-dropdown-header {
+  padding: 0.5rem;
+}
+
+.commande-form-panel .p-dropdown-items .p-dropdown-item {
+  color: var(--popover-foreground);
+  border-radius: var(--commande-radius);
+}
+
+.commande-form-panel .p-dropdown-items .p-dropdown-item.p-highlight {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.commande-form-panel .p-dropdown-items .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.commande-form-panel .p-dropdown-filter-container .p-dropdown-filter {
+  border-radius: var(--commande-radius);
+}
+
+/* Option de type de commande (Dropdown) — icône + libellé sur une ligne */
+.commande-form .commande-type-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Récapitulatif */
+.commande-form .commande-summary {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--commande-radius);
+  background: var(--muted);
+  overflow: hidden;
+}
+
+.commande-form .commande-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.commande-form .commande-summary-row:last-child {
+  border-bottom: 0;
+}
+
+.commande-form .commande-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.commande-form .commande-summary-label {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.commande-form .commande-summary-value {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.commande-form .commande-summary-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: var(--commande-radius);
+  background: var(--card);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.commande-form .commande-summary-edit:hover {
+  border-color: var(--primary);
+  background: var(--accent);
+}
+
+/* Pied d'étape */
+.commande-form .commande-step-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* Boutons PrimeReact : rayon 5px + couleurs de marque */
+.commande-form .p-button {
+  border-radius: var(--commande-radius);
+}
+
+.commande-form .p-button:not(.p-button-outlined):not(.p-button-text) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.commande-form .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-disabled):hover {
+  background: var(--primary-700, var(--primary));
+  border-color: var(--primary-700, var(--primary));
+}
+
+.commande-form .p-button.p-button-outlined {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.commande-form .p-button.p-button-outlined:not(.p-disabled):hover {
+  background: var(--accent);
+  border-color: var(--ring);
+  color: var(--accent-foreground);
+}
+
+.commande-form .p-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--ring) 26%, transparent);
+}

@@ -1,0 +1,10 @@
+// Barrel file: layout components.
+export { Breadcrumb } from './Breadcrumb'
+export { Footer } from './Footer'
+export { GlobalSearch } from './GlobalSearch'
+export { Header } from './Header'
+export { MobileMenu } from './MobileMenu'
+export { Navbar } from './Navbar'
+export { NotificationsBell } from './NotificationsBell'
+export { RegistrationPendingNotice } from './RegistrationPendingNotice'
+export { Topbar } from './Topbar'
